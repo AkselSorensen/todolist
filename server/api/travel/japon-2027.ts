@@ -1,10 +1,10 @@
 import { travelCategories } from '../../../utils/travel'
 import { getCurrentAccount } from '../../utils/auth'
 import { query } from '../../utils/db'
-import { addJapanStarterItinerary, ensureTravelIdeasTable } from '../../utils/travelIdeas'
+import { ensureTravelIdeasTable } from '../../utils/travelIdeas'
 
 const tripKey = 'japon-2027'
-const fields = "id, category, title, location, notes, instagram_url, planned_day, COALESCE(to_char(planned_date, 'YYYY-MM-DD'), '') AS planned_date"
+const fields = "id, category, title, location, notes, instagram_url, url, planned_day, COALESCE(to_char(planned_date, 'YYYY-MM-DD'), '') AS planned_date"
 
 export default defineEventHandler(async (event) => {
   const account = await getCurrentAccount(event)
@@ -14,7 +14,6 @@ export default defineEventHandler(async (event) => {
   await ensureTravelIdeasTable()
 
   if (event.method === 'GET') {
-    await addJapanStarterItinerary(account.partnership_id, tripKey)
     return (await query(
       `SELECT ${fields} FROM travel_ideas WHERE partnership_id = $1 AND trip_key = $2
        ORDER BY planned_day NULLS LAST, travel_ideas.planned_date NULLS LAST, id`, scope
@@ -23,8 +22,8 @@ export default defineEventHandler(async (event) => {
 
   if (event.method === 'POST') {
     return (await query(
-      `INSERT INTO travel_ideas (partnership_id, trip_key, category, title, location, notes, instagram_url, planned_date, planned_day)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING ${fields}`,
+      `INSERT INTO travel_ideas (partnership_id, trip_key, category, title, location, notes, instagram_url, planned_date, planned_day, url)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) RETURNING ${fields}`,
       [...scope, ...await readIdea(event)]
     )).rows[0]
   }
@@ -41,7 +40,7 @@ export default defineEventHandler(async (event) => {
   const result = event.method === 'DELETE'
     ? await query('DELETE FROM travel_ideas WHERE partnership_id = $1 AND trip_key = $2 AND id = $3', [...scope, id])
     : await query(
-      `UPDATE travel_ideas SET category = $4, title = $5, location = $6, notes = $7, instagram_url = $8, planned_date = $9, planned_day = $10
+      `UPDATE travel_ideas SET category = $4, title = $5, location = $6, notes = $7, instagram_url = $8, planned_date = $9, planned_day = $10, url = $11
        WHERE partnership_id = $1 AND trip_key = $2 AND id = $3 RETURNING ${fields}`, [...scope, id, ...await readIdea(event)]
     )
 
@@ -87,5 +86,13 @@ async function readIdea(event: Parameters<typeof readBody>[0]) {
     throw createError({ statusCode: 400, message: 'Choisis un numéro de jour valide.' })
   }
 
-  return [category, title, readText('location', 120), readText('notes', 3000), instagram, date || null, day]
+  const link = readText('url', 2048)
+  if (link) {
+    const url = URL.canParse(link) ? new URL(link) : null
+    if (!url || !['https:', 'http:'].includes(url.protocol) || url.username || url.password) {
+      throw createError({ statusCode: 400, message: 'Colle un lien web valide.' })
+    }
+  }
+
+  return [category, title, readText('location', 120), readText('notes', 3000), instagram, date || null, day, link]
 }

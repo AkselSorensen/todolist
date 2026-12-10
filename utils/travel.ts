@@ -15,10 +15,22 @@ export interface TravelIdeaDraft {
   location: string
   notes: string
   instagram_url: string
+  url: string
   planned_date: string
   planned_day: number | null
 }
 
 export interface TravelIdea extends TravelIdeaDraft {
   id: number
+}
+
+export type TravelEntryKind = 'budget' | 'checklist'
+
+export interface TravelEntry {
+  id: number
+  kind: TravelEntryKind
+  title: string
+  url: string
+  amount_cents: number | null
+  done: boolean
 }

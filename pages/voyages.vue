@@ -4,7 +4,6 @@
       <Icon icon="lucide:plane" class="absolute right-8 top-8 hidden h-24 w-24 -rotate-12 text-rose/20 sm:block" />
       <p class="mb-2 text-sm font-medium text-rose">Planification de voyages</p>
       <h1 class="text-4xl font-bold tracking-tight sm:text-6xl">Japon 2027</h1>
-      <p class="mt-3 max-w-lg text-text-muted">Une première proposition de 12 jours, de Tokyo à Osaka en passant par Hakone, Kyoto et Nara. Les dates restent à choisir.</p>
       <div class="mt-6 flex flex-wrap gap-3">
         <button type="button" class="inline-flex items-center gap-2 rounded-xl bg-rose px-4 py-2.5 font-semibold text-dark"
           @click="openForm()">
@@ -13,10 +12,11 @@
         <a href="#budget" class="inline-flex items-center gap-2 rounded-xl border border-border bg-surface px-4 py-2.5 font-semibold">
           <Icon icon="lucide:wallet" class="h-4 w-4" /> Budget
         </a>
+        <a href="#checklist" class="inline-flex items-center gap-2 rounded-xl border border-border bg-surface px-4 py-2.5 font-semibold">
+          <Icon icon="lucide:list-checks" class="h-4 w-4" /> Checklist
+        </a>
       </div>
     </header>
-
-    <TravelJapanBudget class="scroll-mt-24" />
 
     <form v-if="showForm" class="space-y-4 rounded-2xl border border-border bg-surface p-4 sm:p-6" @submit.prevent="saveIdea">
       <h2 class="text-xl font-bold">{{ editingId ? 'Modifier l’idée' : 'Nouvelle idée' }}</h2>
@@ -40,7 +40,10 @@
         </label>
         <label class="travel-label sm:col-span-2">Lien du Reel Instagram {{ draft.category === 'reel' ? '' : '(facultatif)' }}
           <input v-model.trim="draft.instagram_url" type="url" class="travel-field" :required="draft.category === 'reel'"
-            maxlength="2048" placeholder="https://www.instagram.com/reel/…">
+            maxlength="2048">
+        </label>
+        <label class="travel-label sm:col-span-2">Lien web (facultatif)
+          <input v-model.trim="draft.url" type="url" class="travel-field" maxlength="2048">
         </label>
         <label class="travel-label sm:col-span-2">Notes
           <textarea v-model.trim="draft.notes" class="travel-field" maxlength="3000" rows="3" />
@@ -91,6 +94,8 @@
             class="inline-flex items-center gap-2 text-sm text-rose hover:underline">
             <Icon icon="lucide:external-link" class="h-4 w-4" /> Voir le Reel sur Instagram
           </a>
+          <a v-if="idea.url" :href="idea.url" target="_blank" rel="noopener noreferrer"
+            class="block text-sm text-lavender underline">Ouvrir le lien</a>
           <div class="flex flex-wrap gap-3 border-t border-border pt-3 text-sm">
             <button type="button" :disabled="saving" class="text-lavender hover:underline" @click="openForm(idea)">Modifier</button>
             <button type="button" :disabled="deletingId !== null || saving" class="text-text-muted hover:text-rose" @click="deleteIdea(idea)">Supprimer</button>
@@ -99,6 +104,7 @@
       </div>
       <p v-if="deleteError" role="alert" class="text-sm text-rose">{{ deleteError }}</p>
     </section>
+    <TravelJapanPlanning />
   </div>
 </template>
 
@@ -137,7 +143,7 @@ const plannedDay = computed<number | string>({
 const dateFormatter = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', timeZone: 'UTC' })
 
 function emptyDraft(category: TravelCategory = 'activity'): TravelIdeaDraft {
-  return { category, title: '', location: '', notes: '', instagram_url: '', planned_date: '', planned_day: null }
+  return { category, title: '', location: '', notes: '', instagram_url: '', url: '', planned_date: '', planned_day: null }
 }
 
 function formatDate(date: string) {
