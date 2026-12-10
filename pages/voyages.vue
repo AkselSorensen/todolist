@@ -30,13 +30,13 @@
           <input ref="titleInput" v-model.trim="draft.title" class="travel-field" required maxlength="120">
         </label>
         <label class="travel-label">Ville ou région
-          <input v-model.trim="draft.location" class="travel-field" maxlength="120" placeholder="Facultatif">
+          <input v-model.trim="draft.location" class="travel-field" maxlength="120">
         </label>
         <label class="travel-label">Date envisagée
           <input v-model="draft.planned_date" type="date" class="travel-field" min="2027-01-01" max="2027-12-31">
         </label>
         <label class="travel-label">Jour du voyage
-          <input v-model="plannedDay" type="number" class="travel-field" min="1" max="366" step="1" placeholder="Facultatif">
+          <input v-model="plannedDay" type="number" class="travel-field" min="1" max="366" step="1">
         </label>
         <label class="travel-label sm:col-span-2">Lien du Reel Instagram {{ draft.category === 'reel' ? '' : '(facultatif)' }}
           <input v-model.trim="draft.instagram_url" type="url" class="travel-field" :required="draft.category === 'reel'"
@@ -71,10 +71,7 @@
         <p>Impossible de charger le carnet.</p>
         <button type="button" class="mt-2 text-rose hover:underline" @click="refresh()">Réessayer</button>
       </div>
-      <p v-else-if="!visibleIdeas.length" class="rounded-2xl border border-dashed border-border p-6 text-text-muted">
-        {{ filter === 'itinerary' ? 'Ajoutez un numéro de jour ou une date à une idée pour la retrouver ici.' : 'Aucune idée dans cette vue pour le moment.' }}
-      </p>
-      <div v-else class="grid gap-3 sm:grid-cols-2">
+      <div v-else-if="visibleIdeas.length" class="grid gap-3 sm:grid-cols-2">
         <article v-for="idea in visibleIdeas" :key="idea.id" class="min-w-0 space-y-3 rounded-2xl border border-border bg-surface p-4">
           <div class="flex items-center justify-between gap-2 text-sm text-lavender">
             <span class="inline-flex items-center gap-2">

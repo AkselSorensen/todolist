@@ -15,7 +15,7 @@ export default defineEventHandler(async (event) => {
 
   if (event.method === 'GET') {
     return (await query(
-      `SELECT ${fields} FROM travel_ideas WHERE partnership_id = $1 AND trip_key = $2
+      `SELECT ${fields} FROM travel_ideas WHERE partnership_id = $1 AND trip_key = $2 AND NOT archived
        ORDER BY planned_day NULLS LAST, travel_ideas.planned_date NULLS LAST, id`, scope
     )).rows
   }

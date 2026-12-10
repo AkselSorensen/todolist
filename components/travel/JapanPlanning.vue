@@ -34,8 +34,7 @@
       <p v-if="messages[panel.kind]" role="alert" class="text-sm text-rose">{{ messages[panel.kind] }}</p>
       <p v-if="status === 'pending'" role="status" class="text-sm text-text-muted">Chargement…</p>
       <button v-else-if="error" type="button" class="text-sm text-rose underline" @click="refresh()">Réessayer le chargement</button>
-      <p v-else-if="!grouped[panel.kind].length" class="text-sm text-text-muted">{{ panel.empty }}</p>
-      <ul v-else class="divide-y divide-border">
+      <ul v-else-if="grouped[panel.kind].length" class="divide-y divide-border">
         <li v-for="entry in grouped[panel.kind]" :key="entry.id" class="flex flex-wrap items-start gap-3 py-3">
           <input v-if="entry.kind === 'checklist'" type="checkbox" class="mt-1 accent-lavender"
             :aria-label="entry.title" :checked="entry.done" :disabled="busy" @change="toggle(entry, $event)">
@@ -65,8 +64,8 @@ interface EntryForm {
 }
 
 const panels = [
-  { kind: 'budget', title: 'Budget', add: 'Ajouter une dépense', empty: 'Aucune dépense enregistrée.' },
-  { kind: 'checklist', title: 'Checklist', add: 'Ajouter une tâche', empty: 'Aucune tâche enregistrée.' },
+  { kind: 'budget', title: 'Budget', add: 'Ajouter une dépense' },
+  { kind: 'checklist', title: 'Checklist', add: 'Ajouter une tâche' },
 ] as const
 const endpoint = '/api/travel/japon-2027-entries'
 const { data, status, error, refresh } = await useFetch<TravelEntry[]>(endpoint, { default: () => [] })
