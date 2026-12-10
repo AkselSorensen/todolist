@@ -29,7 +29,7 @@ async function createTables() {
   await query('ALTER TABLE travel_ideas ADD COLUMN IF NOT EXISTS archived BOOLEAN NOT NULL DEFAULT FALSE')
   await archiveStarterIdeas()
   await query(`
-    CREATE TABLE IF NOT EXISTS travel_category_resets (
+    CREATE TABLE IF NOT EXISTS travel_itinerary_resets (
       partnership_id INT NOT NULL REFERENCES partnerships(id),
       trip_key TEXT NOT NULL,
       PRIMARY KEY (partnership_id, trip_key)
@@ -49,17 +49,17 @@ async function createTables() {
   `)
 }
 
-export async function archiveExistingParksAndActivities(partnershipId: number, tripKey: string) {
+export async function archiveExistingItinerary(partnershipId: number, tripKey: string) {
   await query(`
     WITH reset AS (
-      INSERT INTO travel_category_resets (partnership_id, trip_key)
+      INSERT INTO travel_itinerary_resets (partnership_id, trip_key)
       VALUES ($1, $2) ON CONFLICT DO NOTHING
       RETURNING partnership_id, trip_key
     )
     UPDATE travel_ideas AS idea SET archived = TRUE
     FROM reset
     WHERE idea.partnership_id = reset.partnership_id AND idea.trip_key = reset.trip_key
-      AND idea.category IN ('activity', 'park') AND NOT idea.archived
+      AND NOT idea.archived
   `, [partnershipId, tripKey])
 }
 

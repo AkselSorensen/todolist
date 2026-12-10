@@ -78,7 +78,10 @@ const budgetTotal = computed(() => {
   const amounts = grouped.value.budget.flatMap(entry => entry.amount_cents === null ? [] : [entry.amount_cents])
   return amounts.length ? amounts.reduce((sum, amount) => sum + amount, 0) : null
 })
-const forms = reactive<Record<TravelEntryKind, EntryForm | null>>({ budget: null, checklist: null })
+const forms = reactive<Record<TravelEntryKind, EntryForm | null>>({
+  budget: grouped.value.budget.length ? null : { title: '', url: '', amount: '' },
+  checklist: grouped.value.checklist.length ? null : { title: '', url: '', amount: '' },
+})
 const messages = reactive({ budget: '', checklist: '' })
 const busy = ref(false)
 const money = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' })

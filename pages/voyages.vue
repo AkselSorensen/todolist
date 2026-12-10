@@ -22,7 +22,8 @@
       <h2 class="text-xl font-bold">{{ editingId ? 'Modifier l’idée' : 'Nouvelle idée' }}</h2>
       <div class="grid gap-4 sm:grid-cols-2">
         <label class="travel-label">Catégorie
-          <select v-model="draft.category" class="travel-field">
+          <select v-model="draft.category" class="travel-field" required>
+            <option value="" disabled></option>
             <option v-for="(category, key) in travelCategories" :key="key" :value="key">{{ category.label }}</option>
           </select>
         </label>
@@ -58,7 +59,7 @@
       </div>
     </form>
 
-    <section aria-labelledby="travel-list-title" class="space-y-4">
+    <section v-if="ideas.length || error || status === 'pending'" aria-labelledby="travel-list-title" class="space-y-4">
       <h2 id="travel-list-title" class="text-2xl font-bold">{{ filter === 'itinerary' ? 'Itinéraire' : 'Nos idées' }}</h2>
       <div class="flex flex-wrap gap-2" aria-label="Filtres du carnet" role="group">
         <button v-for="option in filters" :key="option.value" type="button"
@@ -118,28 +119,28 @@ const filters = [
   { value: 'itinerary', label: 'Itinéraire' },
   ...Object.entries(travelCategories).map(([value, category]) => ({ value, label: category.plural })),
 ]
-const filter = ref('itinerary')
+const filter = ref('all')
 const visibleIdeas = computed(() => ideas.value.filter((idea) => {
   if (filter.value === 'all') return true
   if (filter.value === 'itinerary') return Boolean(idea.planned_day || idea.planned_date)
   return filter.value === idea.category
 }))
 
-const showForm = ref(false)
+const showForm = ref(!ideas.value.length)
 const editingId = ref<number | null>(null)
 const saving = ref(false)
 const deletingId = ref<number | null>(null)
 const formError = ref('')
 const deleteError = ref('')
 const titleInput = ref<HTMLInputElement | null>(null)
-const draft = ref<TravelIdeaDraft>(emptyDraft())
+const draft = ref<Omit<TravelIdeaDraft, 'category'> & { category: TravelCategory | '' }>(emptyDraft())
 const plannedDay = computed<number | string>({
   get: () => draft.value.planned_day ?? '',
   set: (value) => { draft.value.planned_day = value === '' ? null : Number(value) },
 })
 const dateFormatter = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', timeZone: 'UTC' })
 
-function emptyDraft(category: TravelCategory = 'activity'): TravelIdeaDraft {
+function emptyDraft(category: TravelCategory | '' = '') {
   return { category, title: '', location: '', notes: '', instagram_url: '', url: '', planned_date: '', planned_day: null }
 }
 

@@ -1,7 +1,7 @@
 import { travelCategories } from '../../../utils/travel'
 import { getCurrentAccount } from '../../utils/auth'
 import { query } from '../../utils/db'
-import { archiveExistingParksAndActivities, ensureTravelIdeasTable } from '../../utils/travelIdeas'
+import { archiveExistingItinerary, ensureTravelIdeasTable } from '../../utils/travelIdeas'
 
 const tripKey = 'japon-2027'
 const fields = "id, category, title, location, notes, instagram_url, url, planned_day, COALESCE(to_char(planned_date, 'YYYY-MM-DD'), '') AS planned_date"
@@ -12,7 +12,7 @@ export default defineEventHandler(async (event) => {
   const scope = [account.partnership_id, tripKey]
 
   await ensureTravelIdeasTable()
-  await archiveExistingParksAndActivities(account.partnership_id, tripKey)
+  await archiveExistingItinerary(account.partnership_id, tripKey)
 
   if (event.method === 'GET') {
     return (await query(
