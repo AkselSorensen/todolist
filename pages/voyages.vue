@@ -5,11 +5,18 @@
       <p class="mb-2 text-sm font-medium text-rose">Planification de voyages</p>
       <h1 class="text-4xl font-bold tracking-tight sm:text-6xl">Japon 2027</h1>
       <p class="mt-3 max-w-lg text-text-muted">Une première proposition de 12 jours, de Tokyo à Osaka en passant par Hakone, Kyoto et Nara. Les dates restent à choisir.</p>
-      <button type="button" class="mt-6 inline-flex items-center gap-2 rounded-xl bg-rose px-4 py-2.5 font-semibold text-dark"
-        @click="openForm()">
-        <Icon icon="lucide:plus" class="h-4 w-4" /> Ajouter une idée
-      </button>
+      <div class="mt-6 flex flex-wrap gap-3">
+        <button type="button" class="inline-flex items-center gap-2 rounded-xl bg-rose px-4 py-2.5 font-semibold text-dark"
+          @click="openForm()">
+          <Icon icon="lucide:plus" class="h-4 w-4" /> Ajouter une idée
+        </button>
+        <a href="#budget" class="inline-flex items-center gap-2 rounded-xl border border-border bg-surface px-4 py-2.5 font-semibold">
+          <Icon icon="lucide:wallet" class="h-4 w-4" /> Budget
+        </a>
+      </div>
     </header>
+
+    <TravelJapanBudget class="scroll-mt-24" />
 
     <form v-if="showForm" class="space-y-4 rounded-2xl border border-border bg-surface p-4 sm:p-6" @submit.prevent="saveIdea">
       <h2 class="text-xl font-bold">{{ editingId ? 'Modifier l’idée' : 'Nouvelle idée' }}</h2>
