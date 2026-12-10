@@ -21,6 +21,10 @@
             :class="$route.path === '/carte' ? 'bg-surface2 text-text' : 'text-text-muted hover:text-text hover:bg-surface2'">
             <Icon icon="lucide:globe" class="w-3.5 h-3.5 sm:w-4 sm:h-4" /> <span class="hidden lg:inline">Carte</span>
           </NuxtLink>
+          <NuxtLink to="/voyages" aria-label="Planification de voyages" class="px-1.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all duration-200 flex items-center gap-1 sm:gap-1.5"
+            :class="$route.path === '/voyages' ? 'bg-surface2 text-text' : 'text-text-muted hover:text-text hover:bg-surface2'">
+            <Icon icon="lucide:plane" class="w-3.5 h-3.5 sm:w-4 sm:h-4" /> <span class="hidden lg:inline">Voyages</span>
+          </NuxtLink>
           <NuxtLink to="/moments" class="px-1.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all duration-200 flex items-center gap-1 sm:gap-1.5"
             :class="$route.path === '/moments' ? 'bg-surface2 text-text' : 'text-text-muted hover:text-text hover:bg-surface2'">
             <Icon icon="lucide:sparkles" class="w-3.5 h-3.5 sm:w-4 sm:h-4" /> <span class="hidden lg:inline">Moments</span>
